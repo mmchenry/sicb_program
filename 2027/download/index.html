@@ -26,6 +26,7 @@ text-decoration:none;color:var(--ink)}
 .prompt{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 12px}
 .prompt h3{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .prompt p{margin:0;font-size:14px;color:#33413e;white-space:pre-wrap}
+.pnote{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:13.5px;color:#33413e}
 .copy{font:600 12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:5px 11px;min-height:30px;
 border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--accent);cursor:pointer}
 ul{padding-left:20px;margin:0}
@@ -59,6 +60,7 @@ paste one of the prompts below.</p>
 <div class="prompt"><h3>Build my schedule<button class="copy" type="button">Copy</button></h3><p>I&#x27;ve attached the SICB 2027 meeting program as a CSV file. I&#x27;m attending from [first day and time] to [last day and time], and my interests are [two or three topics]. Build a day-by-day schedule of talks and posters for me, with no two at the same time. Where two good talks overlap, show the one you chose and name the other as an alternative. Leave gaps for lunch, and list the poster numbers worth visiting in each poster session.</p></div>
 <div class="prompt"><h3>Look beyond my field<button class="copy" type="button">Copy</button></h3><p>I&#x27;ve attached the SICB 2027 meeting program as a CSV file. I work on [your area]. Suggest five sessions outside my field that I might still enjoy or learn from, such as ones using methods or organisms that could be useful to me. Give the day, time and room of each, and say why.</p></div>
 <div class="prompt"><h3>Find people<button class="copy" type="button">Copy</button></h3><p>I&#x27;ve attached the SICB 2027 meeting program as a CSV file. List every presentation by anyone from [an institution], or with [a name] among its authors, with the day, time, room and title of each.</p></div>
+<div class="prompt"><h3>Add suggestions to My program<button class="copy" type="button">Copy</button></h3><p>I&#x27;ve attached the SICB 2027 meeting program as a CSV file. My research is on [your area]. Using only the presentations in this file, choose the [15] talks and posters I would find most relevant. Give me the result as a CSV file I can download, one row per presentation, with the columns abstract_id, title, weekday, start and room. Copy each abstract_id exactly from the file, and leave out any event that has no abstract_id.</p><div class="pnote">Save the chatbot's file, then open <b>My program</b> on this site, press <b>Import</b> (behind <b>Export</b> on a phone) and choose the file. The suggestions are added to your program, and anything you have already starred stays.</div></div>
 
 <h2>Tips</h2>
 <ul>
@@ -76,7 +78,7 @@ and download the file again closer to the meeting.</li>
 <script>
 document.querySelectorAll(".copy").forEach(function (b) {
   b.addEventListener("click", function () {
-    var text = b.closest(".prompt").querySelector("p").textContent;
+    var text = b.closest(".prompt").querySelector("h3 + p").textContent;
     navigator.clipboard.writeText(text).then(function () {
       b.textContent = "Copied";
       setTimeout(function () { b.textContent = "Copy"; }, 1500);
