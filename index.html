@@ -59,8 +59,10 @@ text-decoration:none;color:inherit;transition:border-color .12s,box-shadow .12s;
 .dl{margin-top:22px;border:1px solid var(--line);border-radius:8px;padding:16px 18px;background:var(--panel)}
 .dl h3{margin:0 0 6px;font-size:16px}
 .dl p{margin:0 0 10px;font-size:13.5px;color:#444}
-.dl ul{margin:0;padding-left:18px;font-size:13.5px}
-.dl li{margin:4px 0}
+.dl{display:block;text-decoration:none;color:var(--ink)}
+.dl:hover{border-color:var(--accent)}
+.dl h3{color:var(--accent)}
+.dl p{margin:0}
 footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);
 font-size:12px;color:var(--muted)}
 </style>
@@ -83,17 +85,12 @@ calendar.</p>
   <!-- Cards are filled from years.js. A page not yet published shows dimmed. -->
 </div>
 
-<section class="dl" id="download">
+<a class="dl" id="download" href="2027/download/index.html">
 <h3>Download the program for an AI assistant</h3>
 <p>The whole program as a spreadsheet file (CSV). Give it to an AI assistant along with your interests
-and ask it to suggest talks or build a schedule.</p>
-<ul>
-<li><a href="2027/download/sicb2027_program.csv" download>Program with a one-sentence summary of each abstract</a>
-(about 1 MB). The right choice for most chat assistants.</li>
-<li><a href="2027/download/sicb2027_program_with_abstracts.csv" download>Program with full abstracts</a>
-(about 3 MB). Too large for many chat assistants to read at once.</li>
-</ul>
-</section>
+and ask it to suggest talks or build a schedule. The page has prompts to try with Claude, ChatGPT and
+Gemini.</p>
+</a>
 
 <footer>
 Published by the SICB program office. Times are local to the meeting.

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SICB 2027 Alt Site: Program download</title>
+<style>
+:root{--ink:#16211f;--muted:#66716e;--line:#e2e8e6;--panel:#f4f7f6;--accent:#0a5f59;--bg:#fff}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 24px 72px;background:var(--bg);color:var(--ink);
+font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:720px;margin:0 auto}
+.home{display:inline-block;font-size:13px;margin-bottom:14px;text-decoration:none}
+header{border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:20px}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13.5px;margin:0}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:30px 0 12px}
+p{margin:0 0 14px}
+a{color:var(--accent)}
+.files{display:grid;gap:12px}
+.file{display:block;border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--panel);
+text-decoration:none;color:var(--ink)}
+.file:hover{border-color:var(--accent)}
+.file b{color:var(--accent);font-size:15.5px}
+.file span{display:block;font-size:13.5px;color:#444;margin-top:3px}
+.prompt{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 12px}
+.prompt h3{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.prompt p{margin:0;font-size:14px;color:#33413e;white-space:pre-wrap}
+.copy{font:600 12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:5px 11px;min-height:30px;
+border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--accent);cursor:pointer}
+ul{padding-left:20px;margin:0}
+li{margin:5px 0;font-size:14px}
+footer{margin-top:36px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="home" href="../../index.html">&larr; Main page</a>
+<header>
+<h1>Plan the meeting with an AI assistant</h1>
+<p class="sub">SICB 2027 program download &middot; updated December 11, 2026</p>
+</header>
+
+<p>The whole program as a spreadsheet file (CSV), one row per talk, poster or event, with its day, time,
+room, session, title, authors and institution. Attach it to a chat with Claude, ChatGPT or Gemini, then
+paste one of the prompts below.</p>
+
+<h2>Download</h2>
+<div class="files">
+<a class="file" href="sicb2027_program.csv" download><b>Program with a one-sentence summary of each abstract</b>
+<span>CSV, about 1 MB. The right choice for most chat assistants.</span></a>
+<a class="file" href="sicb2027_program_with_abstracts.csv" download><b>Program with full abstracts</b>
+<span>CSV, about 3 MB. More detail, but too large for many chat assistants to read at once.</span></a>
+</div>
+
+<h2>Prompts to try</h2>
+<p>Replace the parts in square brackets with your own details.</p>
+<div class="prompt"><h3>Suggest talks in my area<button class="copy" type="button">Copy</button></h3><p>I&#x27;ve attached the SICB 2027 meeting program as a CSV file. My research is on [your area, for example the biomechanics of fish swimming]. Using only the presentations in this file, suggest the 20 talks and posters I would find most relevant, ranked. For each give the day, time, room, title and presenter, and one sentence on why it fits my interests.</p></div>
+<div class="prompt"><h3>Build my schedule<button class="copy" type="button">Copy</button></h3><p>I&#x27;ve attached the SICB 2027 meeting program as a CSV file. I&#x27;m attending from [first day and time] to [last day and time], and my interests are [two or three topics]. Build a day-by-day schedule of talks and posters for me, with no two at the same time. Where two good talks overlap, show the one you chose and name the other as an alternative. Leave gaps for lunch, and list the poster numbers worth visiting in each poster session.</p></div>
+<div class="prompt"><h3>Look beyond my field<button class="copy" type="button">Copy</button></h3><p>I&#x27;ve attached the SICB 2027 meeting program as a CSV file. I work on [your area]. Suggest five sessions outside my field that I might still enjoy or learn from, such as ones using methods or organisms that could be useful to me. Give the day, time and room of each, and say why.</p></div>
+<div class="prompt"><h3>Find people<button class="copy" type="button">Copy</button></h3><p>I&#x27;ve attached the SICB 2027 meeting program as a CSV file. List every presentation by anyone from [an institution], or with [a name] among its authors, with the day, time, room and title of each.</p></div>
+
+<h2>Tips</h2>
+<ul>
+<li>Ask the assistant to use only the presentations in the file. That keeps it from suggesting talks that
+are not on the program.</li>
+<li>On a phone, download the file first, then attach it in the assistant's app.</li>
+<li>Follow up in the same chat, for example to drop a day, add a topic, or ask for more posters.</li>
+<li>The program can still change. Check a talk's time on this site or in the meeting app before you go,
+and download the file again closer to the meeting.</li>
+<li>To keep a schedule on this site, star the talks it suggests and open My program.</li>
+</ul>
+
+<footer>The file holds what is published on this site, from the Society's program database.</footer>
+</div>
+<script>
+document.querySelectorAll(".copy").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var text = b.closest(".prompt").querySelector("p").textContent;
+    navigator.clipboard.writeText(text).then(function () {
+      b.textContent = "Copied";
+      setTimeout(function () { b.textContent = "Copy"; }, 1500);
+    });
+  });
+});
+</script>
+</body>
+</html>
