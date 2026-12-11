@@ -169,10 +169,12 @@ function report(r, skipped) {
     (r[1] ? ' (' + r[1] + ' ' + (r[1] === 1 ? 'was' : 'were') + ' already in it)' : '') + '.' +
     (skipped ? ' ' + skipped + ' number' + (skipped === 1 ? ' was' : 's were') + ' not in the program.' : '');
 }
-// A key as the site writes it: an abstract id or a session id. Anything else is dropped.
+// A key as the site writes it: an abstract id ("1662") or a starred session, "S:" and its id
+// ("S:xcd-59331", personal.ppSessionKey). Anything else is dropped. The "S:" was missing here at first,
+// which dropped every starred session from a link or a file (found by the PO, 2026-12-11).
 function clean(keys) {
   return keys.map(function (k) { return String(k).trim(); })
-    .filter(function (k) { return /^[A-Za-z0-9_-]{1,40}$/.test(k); });
+    .filter(function (k) { return /^(S:)?[A-Za-z0-9_-]{1,40}$/.test(k); });
 }
 
 // --- The link ----------------------------------------------------------------
