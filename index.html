@@ -55,6 +55,12 @@ text-decoration:none;color:inherit;transition:border-color .12s,box-shadow .12s;
 }
 .card.personal h3{color:#8a6100}
 .card.personal .star{color:#e8a300;margin-right:5px}
+/* The program as CSV, for a reader's AI assistant (per the PO, 2026-12-11). */
+.dl{margin-top:22px;border:1px solid var(--line);border-radius:8px;padding:16px 18px;background:var(--panel)}
+.dl h3{margin:0 0 6px;font-size:16px}
+.dl p{margin:0 0 10px;font-size:13.5px;color:#444}
+.dl ul{margin:0;padding-left:18px;font-size:13.5px}
+.dl li{margin:4px 0}
 footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);
 font-size:12px;color:var(--muted)}
 </style>
@@ -76,6 +82,19 @@ calendar.</p>
 <div class="cards" id="cards">
   <!-- Cards are filled from years.js. A page not yet published shows dimmed. -->
 </div>
+
+<section class="dl" id="download">
+<h3>Download the program for an AI assistant</h3>
+<p>The whole program as a spreadsheet file (CSV), one row per talk, poster or event, with its day, time,
+room, session, title, authors and institution. Give it to an AI assistant along with your interests and
+ask it to suggest talks or build a schedule. It also opens in Excel or Google Sheets.</p>
+<ul>
+<li><a href="2027/download/sicb2027_program.csv" download>Program with a one-sentence summary of each abstract</a>
+(about 1 MB). The right choice for most chat assistants.</li>
+<li><a href="2027/download/sicb2027_program_with_abstracts.csv" download>Program with full abstracts</a>
+(about 3 MB). Too large for many chat assistants to read at once.</li>
+</ul>
+</section>
 
 <footer>
 Published by the SICB program office. Times are local to the meeting.
