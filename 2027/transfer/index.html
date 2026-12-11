@@ -191,19 +191,31 @@ document.getElementById('maillink').addEventListener('click', function () {
     ' program to it:\n\n' + linkFor() + '\n');
 });
 
-// Arriving from a link: offer to add what it carries.
-var incoming = (location.hash.match(/^#add=(.*)$/) || [])[1];
-if (incoming) {
-  var keys = clean(incoming.split(',').map(decodeURIComponent));
+// Arriving from a link: offer to add what it carries. Checked on load and again whenever the hash
+// changes or the page comes back from the cache, because a link pasted into a tab that already shows
+// this page changes only the hash and does not reload it (found on Safari, 2026-12-11).
+var pending = [];
+function checkIncoming() {
+  var incoming = (location.hash.match(/^#add=(.*)$/) || [])[1];
+  if (!incoming) return;
+  pending = clean(incoming.split(',').map(function (k) {
+    try { return decodeURIComponent(k); } catch (e) { return k; }
+  }));
   var box = document.getElementById('incoming');
   box.hidden = false;
-  say('incount', keys.length + (keys.length === 1 ? ' item' : ' items'));
-  document.getElementById('addlink').addEventListener('click', function () {
-    say('inmsg', report(merge(keys), 0));
-    this.disabled = true;
-    history.replaceState(null, '', location.href.split('#')[0]);
-  });
+  document.getElementById('addlink').disabled = false;
+  say('inmsg', '');
+  say('incount', pending.length + (pending.length === 1 ? ' item' : ' items'));
+  box.scrollIntoView({ block: 'start' });
 }
+document.getElementById('addlink').addEventListener('click', function () {
+  say('inmsg', report(merge(pending), 0));
+  this.disabled = true;
+  history.replaceState(null, '', location.href.split('#')[0]);
+});
+checkIncoming();
+window.addEventListener('hashchange', checkIncoming);
+window.addEventListener('pageshow', function (e) { if (e.persisted) { count(); checkIncoming(); } });
 
 // --- The file ----------------------------------------------------------------
 document.getElementById('savefile').addEventListener('click', function () {
@@ -276,7 +288,6 @@ picker.addEventListener('change', function () {
 });
 
 count();
-window.addEventListener('pageshow', count);
 </script>
 </body>
 </html>
