@@ -196,13 +196,17 @@ document.getElementById('maillink').addEventListener('click', function () {
 // Arriving from a link: offer to add what it carries. Checked on load and again whenever the hash
 // changes or the page comes back from the cache, because a link pasted into a tab that already shows
 // this page changes only the hash and does not reload it (found on Safari, 2026-12-11).
-var pending = [];
+var pending = [], skippedLink = 0;
 function checkIncoming() {
   var incoming = (location.hash.match(/^#add=(.*)$/) || [])[1];
   if (!incoming) return;
-  pending = clean(incoming.split(',').map(function (k) {
+  // An abstract id must be in the program, since a chatbot writes these links too; a starred session
+  // ("S:...") comes only from this site and is kept as it is.
+  var keys = clean(incoming.split(',').map(function (k) {
     try { return decodeURIComponent(k); } catch (e) { return k; }
   }));
+  pending = keys.filter(function (k) { return k.indexOf('S:') === 0 || !VALID.size || VALID.has(k); });
+  skippedLink = keys.length - pending.length;
   var box = document.getElementById('incoming');
   box.hidden = false;
   document.getElementById('addlink').disabled = false;
@@ -211,7 +215,7 @@ function checkIncoming() {
   box.scrollIntoView({ block: 'start' });
 }
 document.getElementById('addlink').addEventListener('click', function () {
-  say('inmsg', report(merge(pending), 0));
+  say('inmsg', report(merge(pending), skippedLink));
   this.disabled = true;
   history.replaceState(null, '', location.href.split('#')[0]);
 });
