@@ -260,7 +260,7 @@ line-height:1;color:#999;cursor:pointer;padding:0 3px}
   body.pp-compact .ppsubw{font-size:8px}
   body.pp-compact .ppsubm{font-size:7.5px}
 }
-@media (max-width:700px){
+@media (min-width:701px){body.ppfocus .card:not(.focussel){opacity:.3;transition:opacity .15s}body.ppfocus .card.focussel{outline:2px solid #16211f;outline-offset:1px}}@media (max-width:700px){
  .sx{font-size:18.3px}
  .search .idlab{font-size:13.4px}
  .search .idmsg{font-size:13.4px}
@@ -890,6 +890,24 @@ document.addEventListener('keydown', function (e) {
   if (e.key !== 'Escape') return;
   if (reference) clearReference(); else closeAll();
 });
+
+if (!COMPARE) {
+  var ppFocusFill = fill, ppFocusClose = closePanel;
+  var ppFocusSet = function (id) {
+    document.body.classList.toggle('ppfocus', !!id);
+    document.querySelectorAll('.card').forEach(function (el) {
+      el.classList.toggle('focussel', !!id && el.dataset.id === id);
+    });
+  };
+  fill = function (panel, id, score) {
+    ppFocusFill(panel, id, score);
+    if (panel === detail) ppFocusSet(panel.classList.contains('on') ? id : null);
+  };
+  closePanel = function (panel) {
+    ppFocusClose(panel);
+    if (panel === detail) ppFocusSet(null);
+  };
+}
 var SEARCH_CODES = false;
 
 // --- Search ---------------------------------------------------------------
