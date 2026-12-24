@@ -27,7 +27,7 @@ button.main{background:var(--accent);color:#fff}
 button:disabled{opacity:.45;cursor:default}
 .msg{margin:10px 0 0;font-size:14px;font-weight:600;color:var(--accent)}
 .msg:empty{display:none}
-#incoming[hidden]{display:none}
+#incoming[hidden],#filechoice[hidden],button[hidden]{display:none}
 #incoming{border-color:var(--accent);border-left:4px solid var(--accent);background:#fff}
 ol,ul{padding-left:22px;margin:0 0 12px}
 li{margin:5px 0;font-size:14.5px}
@@ -45,21 +45,22 @@ footer{margin-top:36px;padding-top:12px;border-top:1px solid var(--line);font-si
 <p class="sub">SICB 2027 &middot; your program on this device holds <b data-role="count">0 items</b></p>
 </header>
 
-<p>Your program is saved in the browser you built it in, on that device alone. To have it on your phone
-as well, send it there by one of the two ways below. Importing only adds to a program, so nothing already
-starred on the receiving device is removed.</p>
+<p>Your program is saved in the browser you built it in, on that device alone. To have it on another
+device as well, send it there by one of the two ways below. If that device already holds a program, you can
+add to it or replace it.</p>
 
 <div class="box" id="incoming" hidden>
 <b class="big">This link holds <span id="incount"></span> from a program.</b>
-<p class="note">Add them to your program on this device? Anything already in it stays.</p>
-<div class="btns"><button type="button" class="main" id="addlink">Add them</button></div>
+<p class="note" id="innote"></p>
+<div class="btns"><button type="button" class="main" id="addlink">Add them</button>
+<button type="button" id="replacelink" hidden>Replace my program</button></div>
 <p class="msg" id="inmsg"></p>
 </div>
 
 <h2>Export</h2>
 <div class="box">
 <b class="big">Send yourself a link</b> (easiest)
-<p class="note">A link that carries your program. Open it on your phone and tap Add them.</p>
+<p class="note">A link that carries your program. Open it on the other device, then add it or replace what is there.</p>
 <div class="btns">
 <button type="button" class="main" id="maillink" data-needs="stars">Email the link</button>
 <button type="button" id="copylink" data-needs="stars">Copy the link</button>
@@ -68,18 +69,23 @@ starred on the receiving device is removed.</p>
 </div>
 <div class="box">
 <b class="big">Save a file</b>
-<p class="note">A small file to send to your phone, or to keep as a backup.</p>
+<p class="note">A small file to send to another device, or to keep as a backup.</p>
 <div class="btns"><button type="button" id="savefile" data-needs="stars">Save file</button></div>
 <p class="msg" id="filemsg"></p>
 </div>
 
 <h2>Import</h2>
 <div class="box">
-<b class="big">Add a file to this device</b>
+<b class="big">Import a file on this device</b>
 <p class="note">A program file saved from this site, or a CSV of abstract numbers from a chatbot (see the
 <a href="../download/index.html">program download</a>).</p>
 <div class="btns"><button type="button" class="main" id="choosefile">Choose file</button></div>
 <input type="file" id="file" hidden>
+<div id="filechoice" hidden>
+<p class="note" id="filenote" style="margin-top:12px"></p>
+<div class="btns"><button type="button" class="main" id="addfile">Add them</button>
+<button type="button" id="replacefile">Replace my program</button></div>
+</div>
 <p class="msg" id="importmsg"></p>
 </div>
 
@@ -91,7 +97,8 @@ starred on the receiving device is removed.</p>
 <li>On the computer, press <b>Email the link</b> and send the message to yourself. If no email opens,
 press <b>Copy the link</b> and paste it into an email or a message instead.</li>
 <li>On the phone, open that message and tap the link.</li>
-<li>This page opens on the phone. Tap <b>Add them</b>.</li>
+<li>This page opens on the phone. Tap <b>Add them</b>, or <b>Replace my program</b> if the phone already
+holds a program you no longer want.</li>
 </ol>
 <div class="os">
 <h3>iPhone</h3>
@@ -103,8 +110,8 @@ and paste it into that browser's address bar. Each browser keeps a program of it
 <h3>Android</h3>
 <ul>
 <li>A link tapped in Gmail can open inside Gmail rather than in your browser. If it does, tap the
-<b>&#8942;</b> menu at the top right and choose <b>Open in Chrome</b> (or your usual browser), then tap
-<b>Add them</b> there. A program added inside Gmail's viewer is not kept.</li>
+<b>&#8942;</b> menu at the top right and choose <b>Open in Chrome</b> (or your usual browser), then
+add or replace there. A program imported inside Gmail's viewer is not kept.</li>
 </ul>
 </div>
 
@@ -114,7 +121,7 @@ and paste it into that browser's address bar. Each browser keeps a program of it
 Downloads folder.</li>
 <li>Email it to yourself as an attachment. From a Mac to an iPhone you can AirDrop it instead.</li>
 <li>Save the file on the phone, as below, then open this page on the phone, tap <b>Choose file</b>,
-and pick it.</li>
+and pick it. If the phone already holds a program, choose <b>Add them</b> or <b>Replace my program</b>.</li>
 </ol>
 <div class="os">
 <h3>iPhone</h3>
@@ -132,9 +139,9 @@ under Recent or Files).</li>
 </ul>
 </div>
 
-<h3>From a phone to a computer</h3>
-<p>The same steps work in the other direction. Open this page on the phone, send yourself the link or
-the file, and open it on the computer.</p>
+<h3>Between any other devices</h3>
+<p>The same steps work from a phone to a computer, or to a tablet or a second computer. Open this page on
+the device that holds your program, send yourself the link or the file, and open it on the other one.</p>
 
 <footer>Nothing leaves your device except what you choose to send yourself. The link and the file hold
 only the numbers of the talks and sessions you starred.</footer>
@@ -164,10 +171,26 @@ function merge(keys) {
   save(stars); count();
   return [added, had];
 }
+// Make the program on this device exactly these keys. Asks first, and returns false when the reader says no.
+function replaceAll(keys) {
+  var had = load().size;
+  if (!keys.length) return false;
+  if (had && !window.confirm('Replace your program on this device? The ' + items(had) + ' in it now will be removed, ' +
+      'and the ' + items(new Set(keys).size) + ' you are importing will take their place.')) return false;
+  save(new Set(keys)); count();
+  return true;
+}
+function items(n) { return n + (n === 1 ? ' item' : ' items'); }
+function missing(skipped) {
+  return skipped ? ' ' + skipped + ' number' + (skipped === 1 ? ' was' : 's were') + ' not in the program.' : '';
+}
+function replaced(keys, skipped) {
+  return 'Replaced. Your program on this device now holds ' + items(new Set(keys).size) + '.' + missing(skipped);
+}
 function report(r, skipped) {
   return 'Added ' + r[0] + ' item' + (r[0] === 1 ? '' : 's') + ' to your program' +
     (r[1] ? ' (' + r[1] + ' ' + (r[1] === 1 ? 'was' : 'were') + ' already in it)' : '') + '.' +
-    (skipped ? ' ' + skipped + ' number' + (skipped === 1 ? ' was' : 's were') + ' not in the program.' : '');
+    missing(skipped);
 }
 // A key as the site writes it: an abstract id ("1662") or a starred session, "S:" and its id
 // ("S:xcd-59331", personal.ppSessionKey). Anything else is dropped. The "S:" was missing here at first,
@@ -189,11 +212,11 @@ document.getElementById('copylink').addEventListener('click', function () {
 });
 document.getElementById('maillink').addEventListener('click', function () {
   location.href = 'mailto:?subject=' + encodeURIComponent('My SICB ' + YEAR + ' program') +
-    '&body=' + encodeURIComponent('Open this on your phone to add your SICB ' + YEAR +
-    ' program to it:\n\n' + linkFor() + '\n');
+    '&body=' + encodeURIComponent('Open this on your other device to put your SICB ' + YEAR +
+    ' program on it:\n\n' + linkFor() + '\n');
 });
 
-// Arriving from a link: offer to add what it carries. Checked on load and again whenever the hash
+// Arriving from a link: offer to add what it carries, or to replace the program already here with it. Checked on load and again whenever the hash
 // changes or the page comes back from the cache, because a link pasted into a tab that already shows
 // this page changes only the hash and does not reload it (found on Safari, 2026-12-11).
 var pending = [], skippedLink = 0;
@@ -209,15 +232,26 @@ function checkIncoming() {
   skippedLink = keys.length - pending.length;
   var box = document.getElementById('incoming');
   box.hidden = false;
-  document.getElementById('addlink').disabled = false;
-  say('inmsg', '');
-  say('incount', pending.length + (pending.length === 1 ? ' item' : ' items'));
+  document.getElementById('addlink').disabled = !pending.length;
+  document.getElementById('replacelink').disabled = !pending.length;
+  document.getElementById('replacelink').hidden = !load().size;
+  say('innote', load().size ? 'Your program on this device already holds ' + items(load().size) +
+    '. Add these to it, or replace it with these?' : 'Add them to your program on this device?');
+  say('inmsg', pending.length ? '' : 'Nothing in this link can be imported.' + missing(skippedLink));
+  say('incount', items(pending.length));
   box.scrollIntoView({ block: 'start' });
 }
-document.getElementById('addlink').addEventListener('click', function () {
-  say('inmsg', report(merge(pending), skippedLink));
-  this.disabled = true;
+function linkDone(text) {
+  say('inmsg', text);
+  document.getElementById('addlink').disabled = true;
+  document.getElementById('replacelink').disabled = true;
   history.replaceState(null, '', location.href.split('#')[0]);
+}
+document.getElementById('addlink').addEventListener('click', function () {
+  linkDone(report(merge(pending), skippedLink));
+});
+document.getElementById('replacelink').addEventListener('click', function () {
+  if (replaceAll(pending)) linkDone(replaced(pending, skippedLink));
 });
 checkIncoming();
 window.addEventListener('hashchange', checkIncoming);
@@ -266,6 +300,31 @@ function csvIds(text) {
   });
   return out;
 }
+// A file's items wait here while the reader chooses. With no program on the device there is nothing to
+// choose between, so they go straight in.
+var fileKeys = [], fileSkipped = 0;
+function offerFile(keys, skipped) {
+  var had = load().size, box = document.getElementById('filechoice');
+  box.hidden = true;
+  if (!keys.length) {
+    say('importmsg', 'Nothing in that file could be added. It needs to be a program saved from this site, or a CSV with an abstract_id column.');
+  } else if (!had) {
+    say('importmsg', report(merge(keys), skipped));
+  } else {
+    fileKeys = keys; fileSkipped = skipped;
+    say('importmsg', '');
+    say('filenote', 'This file holds ' + items(keys.length) + ', and your program on this device already holds ' +
+      items(had) + '. Add these to it, or replace it with these?');
+    box.hidden = false;
+  }
+}
+function fileDone(text) { document.getElementById('filechoice').hidden = true; say('importmsg', text); }
+document.getElementById('addfile').addEventListener('click', function () {
+  fileDone(report(merge(fileKeys), fileSkipped));
+});
+document.getElementById('replacefile').addEventListener('click', function () {
+  if (replaceAll(fileKeys)) fileDone(replaced(fileKeys, fileSkipped));
+});
 var picker = document.getElementById('file');
 document.getElementById('choosefile').addEventListener('click', function () { picker.click(); });
 picker.addEventListener('change', function () {
@@ -277,7 +336,7 @@ picker.addEventListener('change', function () {
     try { data = JSON.parse(reader.result); } catch (e) {}
     if (data && data.stars) {
       if (String(data.year) !== YEAR &&
-          !window.confirm('That file is for SICB ' + data.year + ', and this is SICB ' + YEAR + '. Add it anyway?')) {
+          !window.confirm('That file is for SICB ' + data.year + ', and this is SICB ' + YEAR + '. Import it anyway?')) {
         picker.value = ''; return;
       }
       keys = clean(data.stars);
@@ -286,8 +345,7 @@ picker.addEventListener('change', function () {
       keys = ids.filter(function (k) { return VALID.has(k); });
       skipped = ids.length - keys.length;
     }
-    say('importmsg', keys.length ? report(merge(keys), skipped)
-      : 'Nothing in that file could be added. It needs to be a program saved from this site, or a CSV with an abstract_id column.');
+    offerFile(keys, skipped);
     picker.value = '';
   };
   reader.readAsText(file);
