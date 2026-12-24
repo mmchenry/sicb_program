@@ -2030,21 +2030,19 @@ function ppCalendar() {
       'END:VTIMEZONE');
   }
   var stamp = ppStamp(), n = 0;
+  // Seconds since the start of 2026, which stays well inside the 32-bit integer SEQUENCE is read as.
+  var sequence = Math.floor((Date.now() - Date.UTC(2026, 0, 1)) / 1000);
   ppProgramItems().forEach(function (e) {
     if (!e.iso) return;              // an event needs at least a date
     var d = e.iso.replace(/-/g, '');
     lines.push('BEGIN:VEVENT');
-    // The UID carries the moment of export, so every download is a fresh set of events.
-    //
-    // A stable UID is the tidier thing and it is what an updating feed wants, but this is a file a
-    // reader downloads again after starring more talks, and a client that has seen a UID before will
-    // quietly update the event it already has — including one the reader deleted, which it may drop
-    // on the floor instead. That failure is invisible: the import reports success and nothing appears.
-    // A duplicate, by contrast, is visible and can be deleted.
-    lines.push('UID:sicb-' + PP_MEETING + '-' + e.key.replace(/[^A-Za-z0-9]/g, '') +
-      '-' + stamp + '@sicb.org');
+    // The UID is fixed per starred item, so importing a later download updates the event a calendar
+    // already holds rather than adding a second one (per the PO, 2026-12-24). It carried the moment of
+    // export before that. SEQUENCE has to rise between downloads, since a client may ignore a known
+    // UID whose SEQUENCE has not. The cost is that a client may skip an event the reader deleted.
+    lines.push('UID:sicb-' + PP_MEETING + '-' + e.key.replace(/[^A-Za-z0-9]/g, '') + '@sicb.org');
     lines.push('DTSTAMP:' + stamp);
-    lines.push('SEQUENCE:0');
+    lines.push('SEQUENCE:' + sequence);
     if (e.start) {
       lines.push('DTSTART' + tz + ':' + d + 'T' + e.start.replace(':', '') + '00');
       lines.push('DTEND' + tz + ':' + d + 'T' + (e.end || ppAddHour(e.start)).replace(':', '') + '00');
@@ -2088,7 +2086,8 @@ function ppCalendar() {
     : 'the meeting';
   ppSaid(n + (n === 1 ? ' event' : ' events') + ' written to a calendar file, saved with your ' +
     'downloads. Open it there and choose Add All; the events go into your default calendar, in ' +
-    month + '.');
+    month + '. If you added your program before, use the same calendar and most apps will update those ' +
+    'events. Anything you have since removed from My program has to be deleted there by hand.');
 }
 var ppIcsBtn = document.querySelector('.ppics');
 if (ppIcsBtn) ppIcsBtn.addEventListener('click', ppCalendar);
