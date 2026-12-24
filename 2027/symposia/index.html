@@ -1256,18 +1256,21 @@ function ppAuthorLine(e) {
   return authors;
 }
 
-// The talks in a program that run at the same time as another of its talks (per the PO, 2026-10-07),
-// keyed by entry. A talk with no end of its own is taken as the moment it starts. Posters are left out:
-// a poster is up for its whole session and can be read either side of a talk.
+// The entries in a program that run at the same time as another of them (per the PO, 2026-10-07 for
+// talks, and 2026-12-24 for meetings, workshops, plenaries and socials against talks and each other),
+// keyed by entry. One with no end of its own is taken as the moment it starts. Posters are left out: a
+// poster is up for its whole session and can be read either side of a talk. So is anything open for
+// hours that nobody attends start to finish: registration, the exhibits, coffee, and support rooms.
+var PP_OPEN_KINDS = /poster|support|admin|coffee|exhibit/i;
 function ppMinutes(t) { var p = String(t || '').split(':'); return (+p[0]) * 60 + (+p[1] || 0); }
 function ppClashes(items) {
-  var talks = items.filter(function (e) {
-    return e.type === 'talk' && e.iso && e.start && !/poster/i.test(String(e.kind || ''));
+  var timed = items.filter(function (e) {
+    return e.iso && e.start && !PP_OPEN_KINDS.test(String(e.kind || ''));
   });
   var out = {};
-  talks.forEach(function (a, i) {
+  timed.forEach(function (a, i) {
     var a0 = ppMinutes(a.start), a1 = a.end ? ppMinutes(a.end) : a0;
-    talks.slice(i + 1).forEach(function (b) {
+    timed.slice(i + 1).forEach(function (b) {
       if (a.iso !== b.iso) return;
       var b0 = ppMinutes(b.start), b1 = b.end ? ppMinutes(b.end) : b0;
       var overlap = (a0 < b1 && b0 < a1) || a0 === b0;
