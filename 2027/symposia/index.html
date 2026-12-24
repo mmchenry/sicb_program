@@ -1060,16 +1060,22 @@ function ppPaint(root) {
 
 // --- What has already happened -----------------------------------------------
 // On the member site (PP_PAST, per the PO, 2026-10-07) anything whose `data-until` has gone is greyed:
-// a block on the grid, a session card, a talk in a pane, a row of the itinerary. The time is floating,
-// "2027-01-04T09:30", and is read on the reader's own clock, which at the meeting is the meeting's,
-// the same convention the calendar export keeps. Checked again every minute.
+// a block on the grid, a session card, a talk in a pane, a row of the itinerary. The time,
+// "2027-01-04T09:30", is the meeting's, so it is read in the meeting's zone whatever the reader's own
+// clock is set to (per the PO, 2026-12-24). Checked again every minute.
 function ppUntilAttr(iso, end) {
   return (iso && end) ? ' data-until="' + ppEsc(iso + 'T' + end) + '"' : '';
 }
 function ppSpanEnd(span) { return (String(span || '').split('\u2013')[1] || '').trim(); }
 function ppUntil(s) {
   var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{1,2}):(\d{2})/.exec(String(s || ''));
-  return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime() : NaN;
+  if (!m) return NaN;
+  // The standard offset alone, since the meeting is in the first week of January. A year with no zone
+  // falls back on the reader's clock.
+  var z = PP_ZONE && /^([+-])(\d{2})(\d{2})$/.exec(PP_ZONE.std);
+  if (!z) return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime();
+  var off = (z[1] === '-' ? -1 : 1) * (+z[2] * 60 + +z[3]);
+  return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - off * 60000;
 }
 function ppPastTick(root) {
   if (!PP_PAST) return;
