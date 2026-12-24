@@ -1266,6 +1266,7 @@ var PP_PAST = true;
 // --- Personal program ------------------------------------------------------
 var PP_YEAR = '2027';
 var PP_MEETING = '2027';
+var PP_ZONE = {"id": "America/New_York", "std": "-0500", "dst": "-0400", "names": ["EST", "EDT"]};          // the meeting's time zone, or null (see MEETING_ZONES)
 var PP_STARKEY = 'sicb-stars-' + PP_YEAR;
 // Where a starred item sits, remembered beside the stars themselves.
 //
@@ -1969,13 +1970,12 @@ function ppDownload(name, text, type) {
   // that is still reading the blob long after the click returns.
   setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
 }
-// The calendar file. Deliberately plain: one VEVENT per starred item, no timezone component and no
-// alarms.
+// The calendar file. Deliberately plain: one VEVENT per starred item and no alarms.
 //
-// **Times are floating**, written with no Z and no TZID, which means "this local time wherever the
-// phone is". That is what a delegate wants — a talk at 8:00 is at 8:00 when they are standing in the
-// building — and it avoids publishing a timezone the data does not actually carry, since the venue
-// moves every year.
+// **Times carry the meeting's own time zone** (per the PO, 2026-12-24), from MEETING_ZONES, with the
+// VTIMEZONE that RFC 5545 requires beside a TZID. They used to be floating ("this local time wherever the
+// phone is"), and a calendar such as Google's reads a floating time in the zone of whoever imports it, so
+// a 9:00 talk imported in California stood at noon in Pittsburgh. A year with no zone stays floating.
 //
 // METHOD:PUBLISH is what tells a mail or calendar client this is a calendar to import rather than an
 // invitation to reply to, and it is what a phone wants before it offers to add the events.
@@ -1987,6 +1987,16 @@ function ppCalendar() {
   var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0',
     'PRODID:-//SICB//Personal Program ' + PP_MEETING + '//EN', 'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH'];
+  var tz = '';
+  if (PP_ZONE) {
+    tz = ';TZID=' + PP_ZONE.id;
+    lines.push('BEGIN:VTIMEZONE', 'TZID:' + PP_ZONE.id,
+      'BEGIN:STANDARD', 'DTSTART:20071104T020000', 'RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU',
+      'TZOFFSETFROM:' + PP_ZONE.dst, 'TZOFFSETTO:' + PP_ZONE.std, 'TZNAME:' + PP_ZONE.names[0], 'END:STANDARD',
+      'BEGIN:DAYLIGHT', 'DTSTART:20070311T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU',
+      'TZOFFSETFROM:' + PP_ZONE.std, 'TZOFFSETTO:' + PP_ZONE.dst, 'TZNAME:' + PP_ZONE.names[1], 'END:DAYLIGHT',
+      'END:VTIMEZONE');
+  }
   var stamp = ppStamp(), n = 0;
   ppProgramItems().forEach(function (e) {
     if (!e.iso) return;              // an event needs at least a date
@@ -2004,8 +2014,8 @@ function ppCalendar() {
     lines.push('DTSTAMP:' + stamp);
     lines.push('SEQUENCE:0');
     if (e.start) {
-      lines.push('DTSTART:' + d + 'T' + e.start.replace(':', '') + '00');
-      lines.push('DTEND:' + d + 'T' + (e.end || ppAddHour(e.start)).replace(':', '') + '00');
+      lines.push('DTSTART' + tz + ':' + d + 'T' + e.start.replace(':', '') + '00');
+      lines.push('DTEND' + tz + ':' + d + 'T' + (e.end || ppAddHour(e.start)).replace(':', '') + '00');
     } else {
       // A whole-day event's DTEND is the day after, exclusive, which is what makes it one day long
       // rather than zero and is why some clients drop an all-day event that has no end at all.
