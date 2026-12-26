@@ -7,6 +7,7 @@ window.SICB_PAGES = {
     "posters",
     "symposia",
     "activities",
+    "speakers",
     "authors",
     "venue"
   ]
